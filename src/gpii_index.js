@@ -36,7 +36,7 @@ fs.readdirSync('src/slash_commands')
 
 client.on("ready", async (client) => {
   // Evento cuando el bot se enciende
-  console.log(`::: GpiiBot v.0.0.3 está en línea :::`);
+  console.log(`::: GpiiBot v.0.0.4 está en línea :::`);
 
   if (!mongodbURL) return;
 
@@ -49,7 +49,7 @@ client.on("ready", async (client) => {
     console.log('GpiiBot conectado a la base de datos.');
 
   // Mensaje de actividad
-  client.user.setActivity(`[Estoy en desarrollo]`);
+  client.user.setActivity(`[GpiiBot v.0.0.4]`);
 });
 
 client.on("guildCreate", guild => {
