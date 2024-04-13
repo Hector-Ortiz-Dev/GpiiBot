@@ -37,7 +37,7 @@ module.exports = async (message, client) => {
                 }
             )
             .setImage('https://lh3.googleusercontent.com/pw/AIL4fc-hc3DemMWFFNLYWMNmrQIe3oMIo1TxgLNzC_v3IgYUsgdYQ7eO5wmX8Fn1mz8CguTBr6xkqAeZ5XGMppojclv_2gvO2oz-w_rXtdjvFJ51mAhfaLplKht0G6jOzTl_SZak_4FPWUKNLtjeZoJl7HWB=w912-h912-s-no?authuser=0')
-            .setTimestamp(Date.now())
+            .setTimestamp()
             .setFooter({ text: 'Desarrollado por MiinishBat', iconURL: message.author.displayAvatarURL() });
 
         message.channel.send({

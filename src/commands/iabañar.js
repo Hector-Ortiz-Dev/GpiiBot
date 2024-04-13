@@ -1,8 +1,6 @@
 const { EmbedBuilder } = require("discord.js");
 const color = require("../../colors.json");
 
-console.log(color);
-
 module.exports = async (message, client) => {
   try {
     const user = message.mentions.users.first() || message.author;
@@ -17,10 +15,10 @@ module.exports = async (message, client) => {
 
     const embed = new EmbedBuilder()
       .setTitle("Gpii a bañar")
-      .setDescription(user.username + " se fue a bañar")
+      .setDescription(`<@${user.id}>` + " se fue a bañar")
       .setColor(color.main)
       .setImage(image)
-      .setTimestamp(Date.now())
+      .setTimestamp()
       .setFooter({
         text: user.username + " se fue a bañar",
         iconURL: message.author.displayAvatarURL(),

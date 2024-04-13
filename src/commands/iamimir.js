@@ -1,8 +1,6 @@
 const { EmbedBuilder } = require("discord.js");
 const color = require("../../colors.json");
 
-console.log(color);
-
 module.exports = async (message, client) => {
   try {
     const user = message.mentions.users.first() || message.author;
@@ -25,15 +23,16 @@ module.exports = async (message, client) => {
       "https://safebooru.org//images/2436/14b21cda61c8c0b956a1205c877910b57ec004f7.png",
       "https://safebooru.org//images/2733/f17614dca2dbffdec9d0cdbc04aeccace7a78cff.gif?2846060",
       "https://safebooru.org//images/3422/d01817422329b3d61e0af1d07919732368f454fa.jpg",
+      "https://lh3.googleusercontent.com/pw/AP1GczP_of33TOIzZNSz6aS4lE5dneLQ7woFWds0a0qnNccTVEgtYiTZL14XhQn1kCx6fQdtCvcviPaJfyBAj1Sikdcu1zlWQGytnXhci5xh8WDIyTRQZVIuz6JBbldC4Lj0z5ylAE4saGaGxrkRdzu9Yz5Fzg=w810-h737-s-no-gm?authuser=0",
     ];
     const image = images[Math.floor(Math.random() * images.length)];
 
     const embed = new EmbedBuilder()
       .setTitle("Gpii a mimir")
-      .setDescription(user.username + " se ha ido a mimir")
+      .setDescription(`<@${user.id}>` + " se ha ido a mimir")
       .setColor(color.main)
       .setImage(image)
-      .setTimestamp(Date.now())
+      .setTimestamp()
       .setFooter({
         text: user.username + " se fue a dormir",
         iconURL: message.author.displayAvatarURL(),
