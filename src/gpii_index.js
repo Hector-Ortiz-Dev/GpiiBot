@@ -504,9 +504,17 @@ client.on("guildBanRemove", async (member) => {
 });
 
 client.on("messageDelete", async (message) => {
-  console.log("//////////  Mensaje eliminado  //////////");
-
   if (message.author.bot) return; // Si el mensaje fue enviado por un bot, no hace nada
+
+  // Omitir canal de musica, moderacion y logs
+  if (
+    message.channel.id == "880168598738444298" || //Canal de moderacion
+    message.channel.id == "1227916697101406230" || //Canal de logs
+    message.channel.id == "780188454666895390" //Canal de musica
+  )
+    return;
+
+  console.log("//////////  Mensaje eliminado  //////////");
 
   message.guild
     .fetchAuditLogs({
@@ -557,9 +565,18 @@ client.on("messageDelete", async (message) => {
 });
 
 client.on("messageUpdate", async (message, newMessage) => {
-  console.log("//////////  Mensaje editado  //////////");
 
   if (message.author.bot) return; // Si el mensaje fue enviado por un bot, no hace nada
+
+  // Omitir canal de musica
+  if (
+    message.channel.id == "880168598738444298" || //Canal de moderacion
+    message.channel.id == "1227916697101406230" || //Canal de logs
+    message.channel.id == "780188454666895390" //Canal de musica
+  )
+    return;
+
+  console.log("//////////  Mensaje editado  //////////");
 
   message.guild
     .fetchAuditLogs({
