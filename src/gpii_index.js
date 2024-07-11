@@ -35,7 +35,6 @@ fs.readdirSync("src/slash_commands").forEach((file) => {
   console.log("//////////  " + file + "  //////////");
   const command = require("./slash_commands/" + file);
   commands.push(command.data.toJSON());
-  console.log(commands);
 });
 
 client.on("ready", async (client) => {
