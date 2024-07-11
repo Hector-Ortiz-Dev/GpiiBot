@@ -35,6 +35,7 @@ fs.readdirSync("src/slash_commands").forEach((file) => {
   console.log("//////////  " + file + "  //////////");
   const command = require("./slash_commands/" + file);
   commands.push(command.data.toJSON());
+  console.log(commands);
 });
 
 client.on("ready", async (client) => {
@@ -86,7 +87,7 @@ client.on("messageCreate", async (message) => {
     console.log("No se pudo encontrar el comando: " + command);
   }
 
-  const REST = new Discord.REST({ version: "9" }).setToken(token);
+  const rest = new Discord.REST({ version: "10" }).setToken(token);
 
   (async () => {
     try {
@@ -94,7 +95,7 @@ client.on("messageCreate", async (message) => {
         "Comenzó la actualización de los comandos de la aplicación (/)."
       );
 
-      await REST.put(
+      await rest.put(
         Discord.Routes.applicationGuildCommands(
           "1129594807321370675",
           "771927920197238784"
