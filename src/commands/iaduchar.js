@@ -14,13 +14,13 @@ module.exports = async (message, client) => {
     const image = images[Math.floor(Math.random() * images.length)];
 
     const embed = new EmbedBuilder()
-      .setTitle("Gpii a bañar")
-      .setDescription(`<@${user.id}>` + " se fue a bañar")
+      .setTitle("Gpii a duchar")
+      .setDescription(`<@${user.id}>` + " se fue a duchar")
       .setColor(color.main)
       .setImage(image)
       .setTimestamp()
       .setFooter({
-        text: user.username + " se fue a bañar",
+        text: user.username + " se fue a duchar",
         iconURL: message.author.displayAvatarURL(),
       });
 
@@ -29,7 +29,7 @@ module.exports = async (message, client) => {
     });
   } catch (error) {
     message.channel.send(
-      "Error al ejectuar el comando >gpiabañar<\n" + error.message
+      "Error al ejectuar el comando >gpiaduchar<\n" + error.message
     );
     console.log(error);
   }
