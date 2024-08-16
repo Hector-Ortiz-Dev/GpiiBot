@@ -1,7 +1,8 @@
 // Requerimientos
 const mongoose = require("mongoose");
 const Discord = require("discord.js");
-const fs = require("node:fs");
+const fs = require("fs");
+const path = require("path");
 const config = require("../config.json");
 const { time, timeStamp } = require("node:console");
 
@@ -270,21 +271,50 @@ client.on("interactionCreate", async (interaction) => {
     } else {
       // Si la interaccion es un boton
       const { customId } = interaction;
-      console.log("customId:" + interaction);
-      const execute = require("./interactions/" + customId + ".js");
-      execute(interaction);
+      console.log("customId:" + interaction + " " + customId);
+
+      // try para buscar el archivo del boton
+      try {
+        const interactionFilePath = path.join(
+          "src",
+          "interactions",
+          `${customId}.js`
+        );
+        const celhaInteractionFilePath = path.join(
+          "src",
+          "interactions",
+          "celha",
+          `${customId}.js`
+        );
+        console.log("interactionFilePath: " + interactionFilePath);
+        console.log("celhaInteractionFilePath: " + celhaInteractionFilePath);
+
+        if (fs.existsSync(interactionFilePath)) {
+          // Si el archivo existe
+          console.log("Found the file in interactions");
+          const execute = require("./interactions/" + customId + ".js");
+          execute(interaction);
+        } else if (fs.existsSync(celhaInteractionFilePath)) {
+          // Si el archivo existe
+          console.log("Found the file in interactions/celha");
+          const execute = require("./interactions/celha/" + customId + ".js");
+          execute(interaction);
+        } else {
+          // Si el archivo no existe
+          console.log("File not found in interactions");
+        }
+      } catch (requireError) {
+        // Error al requerir el archivo
+        console.error(
+          `Error requiring module for customId '${customId}':`,
+          requireError
+        );
+      }
     }
   } catch (error) {
+    // Error al ejecutar la interaccion
     console.log(error);
   }
-
-  // if (interaction.isButton()) {
-  //   if(interaction.customId == 'saludo') return interaction.reply({content: interaction.user.username + ' te da la bienvenida a Gpii!'})
-  // } else if (interaction.isChatInputCommand()) {
-  // }
-  // else {
-  //   return;
-  // };
 });
 
 // Mod Logs
