@@ -309,7 +309,14 @@ module.exports = {
 
         const mes = message.content;
 
+        // Si el mensaje no tiene contenido, no hace nada
         if (!mes) return;
+        // Si el mensaje es un enlace, no hace nada
+        if (mes.includes("http")) {
+          return;
+        } else if (mes.includes("https")) {
+          return;
+        }
 
         const channelID = "1227916697101406230";
         const aChannel = await message.guild.channels.cache.get(channelID);

@@ -2,5 +2,5 @@
   "prefix" : "gp",
   "token" : "MTEyOTU5NDgwNzMyMTM3MDY3NQ.GVWHc_.9LdioYeIpZHqmt6k6oYZDYtzqlcqX0TNjMEJ64",
   "mongodburl" : "mongodb+srv://MiinishBat:A21N12H682RvbfHD@gpiibot.nzrnxdy.mongodb.net/?retryWrites=true&w=majority",
-  "bot_version" : "v.0.1.2"
+  "bot_version" : "exp_ft"
 }
