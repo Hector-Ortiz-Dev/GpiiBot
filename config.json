@@ -2,5 +2,6 @@
   "prefix" : "gp",
   "token" : "MTEyOTU5NDgwNzMyMTM3MDY3NQ.GVWHc_.9LdioYeIpZHqmt6k6oYZDYtzqlcqX0TNjMEJ64",
   "mongodburl" : "mongodb+srv://MiinishBat:A21N12H682RvbfHD@gpiibot.nzrnxdy.mongodb.net/?retryWrites=true&w=majority",
-  "bot_version" : "v0.1.4_exp_ch"
+  "bot_version" : "exp_ch",
+  "id_miinishbat" : "781621388762546247"
 }

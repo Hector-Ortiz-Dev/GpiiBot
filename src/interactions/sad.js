@@ -1,6 +1,6 @@
 module.exports = async ( interaction ) => {
     interaction.update({
-        content: interaction.user.username + ' está truste.',
+        content: `<@${interaction.user.id}> está truste.`,
         components: []
     });
 };
