@@ -21,18 +21,11 @@ const client = new Discord.Client({
 client.commands = new Discord.Collection();
 client.commandArray = [];
 
-/*const functionFolders = fs.readdirSync('./src/functions');
-for (const folder of functionFolders) {
-  const functionFiles = fs
-    .readdirSync('./src/function/${folder}')
-    .filter((file) => file.endsWith('.js'));
-  for (const file of functionFiles)
-    require('./functions/${folder}/${file}')(client);
-}*/
-
 // Comandos {/}
 let commands = [];
 fs.readdirSync("src/slash_commands").forEach((file) => {
+  // No se agrega el comando testdatabase
+  if (file === "testdatabase.js") return;
   console.log("//////////  " + file + "  //////////");
   const command = require("./slash_commands/" + file);
   commands.push(command.data.toJSON());
@@ -40,7 +33,7 @@ fs.readdirSync("src/slash_commands").forEach((file) => {
 
 client.on("ready", async (client) => {
   // Evento cuando el bot se enciende
-  console.log(`::: ${bot_version} está en línea :::`);
+  console.log(`::: GpiiBot ${bot_version} está en línea :::`);
 
   if (!mongodbURL) return;
 
@@ -49,7 +42,7 @@ client.on("ready", async (client) => {
     useUnifiedTopology: true,
   });
 
-  if (mongoose.connect) console.log("GpiiBot conectado a la base de datos.");
+  if (mongoose.connect) console.log(">> GpiiBot conectado a la base de datos.");
 
   // Mensaje de actividad
   client.user.setActivity(`[GpiiBot ${bot_version}]`);
@@ -137,19 +130,9 @@ client.on("guildMemberAdd", async (member) => {
     })
     .setTimestamp();
 
-  // const button = new Discord.ActionRowBuilder().addComponents(
-  //   new Discord.ButtonBuilder({
-  //     style: 3,
-  //     label: 'Saludar!',
-  //     emoji: '👋',
-  //     custom_id: 'saludo'
-  //   })
-  // );
-
   const channelId = "771927920792043522";
   client.channels
     .fetch(channelId)
-    // .then(channel => channel.send({embeds: [embed], components: [button]}));
     .then((channel) => channel.send({ embeds: [embed] }));
 });
 

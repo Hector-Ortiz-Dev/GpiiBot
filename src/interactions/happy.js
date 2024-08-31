@@ -1,6 +1,9 @@
 module.exports = async ( interaction ) => {
+
+    console.log(interaction);
+
     interaction.update({
-        content: interaction.user.username + ' se ve muy fresco!',
+        content: `<@${interaction.user.id}> se ve muy fresco!`,
         components: []
     });
 };

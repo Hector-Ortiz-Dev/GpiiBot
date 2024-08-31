@@ -2,12 +2,10 @@ const {
   SlashCommandBuilder,
   ActionRowBuilder,
   ButtonBuilder,
-  Embed,
   EmbedBuilder,
 } = require("discord.js");
 
 // Informacion y menu de la ubicacion actual del jugador y opciones de accion para navegar o seleccionar una accion.
-
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("nav_test")
