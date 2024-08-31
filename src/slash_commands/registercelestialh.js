@@ -9,8 +9,8 @@ const createUser = require("../Schemas/playerSchema");
 
 module.exports = {
   data: new SlashCommandBuilder()
-    .setName("startgpiiquest")
-    .setDescription("Crea tu cuenta para comenzar a jugar Gpii Quest.")
+    .setName("registercelestialh")
+    .setDescription("Crea tu cuenta para comenzar a jugar Celestial Hatchling.")
     // Opcion para ingresar el nombre del jugador tipo string
     .addStringOption((option) =>
       option
