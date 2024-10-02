@@ -19,10 +19,10 @@ function drawRoundedRect(ctx, x, y, width, height, radius) {
 
 module.exports = async (message, interaction) => {
   try {
+
     registerFont("src/fonts/MarkoOne.ttf", { family: "MarkoOne" }); // Register the font
     registerFont("src/fonts/genshin.ttf", { family: "Genshin Impact DRIP FONT" }); // Register the font
     registerFont("src/fonts/Khaenriah.ttf", { family: "Khaenriah" }); // Register the font
-
 
     // Function to apply text to the canvas
     const applyText = (canvas, text) => {
@@ -138,11 +138,12 @@ module.exports = async (message, interaction) => {
 
     console.log("Enviando mensaje");
     message.channel.send({
+      content: `El nuevo gpii <@${user.id}> se ha unido al servidor!`,
       files: [attachment],
     });
   } catch (error) {
     message.channel.send(
-      "Error al ejectuar el comando >welcome<\n" + error.message
+      "Error al ejectuar el comando >>> gpiwelcome\n" + error.message
     );
     console.log(error);
   }
