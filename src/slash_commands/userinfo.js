@@ -30,7 +30,7 @@ module.exports = {
                 .addFields(
                     {name: 'ID', value: user.id, inline: true},
                     {name: 'Nombre de usuario', value: user.username, inline: true},
-                    {name: 'Usuario', value: `<@${user.id}?`, inline: true},
+                    {name: 'Usuario', value: `<@${user.id}>`, inline: true},
                     {name: 'Bot', value: user.bot ? 'Sí' : 'No', inline: true},
                     {name: 'Rol más alto', value: member.roles.highest.id === interaction.guild.id ? 'Ninguno' : member.roles.highest.name, inline: true},
                     {name: 'Fecha de creación', value: user.createdAt.toLocaleDateString('es-ES', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'}), inline: true},
