@@ -130,7 +130,6 @@ client.on("guildMemberAdd", async (member) => {
     registerFont("src/fonts/genshin.ttf", { family: "Genshin Impact DRIP FONT" }); // Register the font
     registerFont("src/fonts/Khaenriah.ttf", { family: "Khaenriah" }); // Register the font
 
-
     // Function to apply text to the canvas
     const applyText = (canvas, text) => {
       // Function to apply text to the canvas
@@ -178,6 +177,8 @@ client.on("guildMemberAdd", async (member) => {
     const user = member; // Get the user
     const channel = member.guild.channels.cache.get("771927920792043522"); // ID del canal de bienvenida
 
+    console.log(`${user.user.username} se ha unido a ${user.guild.name}`); // Log the message
+
     ctx.drawImage(background, 0, 0, canvas.width, canvas.height); // Draw the background
 
     // Draw the text 'New Gpii Unlocked'
@@ -223,19 +224,15 @@ client.on("guildMemberAdd", async (member) => {
     const imgY = 234 - 125; // Posición y del avatar
 
     // Llamar la función para crear una máscara con bordes redondeados
-    console.log("Dibujando cuadro redondeado para avatar");
     drawRoundedRect(ctx, imgX, imgY, 250, 250, 50); // posición (x, y), ancho, alto, radio de las esquinas
 
     // Load the user's avatar
-    console.log("Obteniendo avatar de " + user.user.username);
     const avatar = await Canvas.loadImage(
       user.displayAvatarURL({ size: 1024, extension: "png" })
     ); 
 
-    console.log("Dibujando avatar");
     ctx.drawImage(avatar, imgX, imgY, 250, 250); // Draw the avatar
 
-    console.log("Enviando imagen"); // Log the message
     const attachment = new AttachmentBuilder(
       await canvas.toBuffer("image/png"),
       {
@@ -243,8 +240,6 @@ client.on("guildMemberAdd", async (member) => {
         name: `welcome-${user.id}.png`,
       }
     );
-
-    console.log("Enviando mensaje");
     channel.send({
       content: `El nuevo gpii <@${user.id}> se ha unido al servidor!`,
       files: [attachment],
@@ -257,33 +252,6 @@ client.on("guildMemberAdd", async (member) => {
     );
     console.log(error);
   }
-
-  // const { user } = member;
-  // console.log(
-  //   "//////////  El miembro " +
-  //     user.username +
-  //     " se ha unido a un server  //////////"
-  // );
-
-  // const embed = new Discord.EmbedBuilder()
-  //   .setTitle(`${user.username} se ha convertido en un Gpii!`)
-  //   .setDescription("Bienvenid@ a nuestro servidor!")
-  //   .setColor("Green")
-  //   .setThumbnail(user.avatarURL())
-  //   .setImage(
-  //     "https://lh3.googleusercontent.com/pw/AP1GczMudPHL43BpgOr2OV9DAfjj1E0xgMoEVP_CkK8rHvOTF8RREzU3tlYxLLoMuDnz_AyywXQojR8J8powGM6tvrAsfee8sZchZGYoU7AlbODUH6pAXDpYWM8V2cfZ11w0WI3tat0kAExD278clblXXkzb=w630-h643-s-no-gm?authuser=0"
-  //   )
-  //   .setFooter({
-  //     text: `${user.username} se ha unido al servidor`,
-  //     iconURL: client.user.avatarURL(),
-  //   })
-  //   .setTimestamp();
-
-  // const channelId = "771927920792043522";
-  // client.channels
-  //   .fetch(channelId)
-  //   // .then(channel => channel.send({embeds: [embed], components: [button]}));
-  //   .then((channel) => channel.send({ embeds: [embed] }));
 });
 
 // Un miembro ha dejado el server
@@ -329,6 +297,8 @@ client.on("guildMemberRemove", async (member) => {
     const user = member; // Get the user
     const channel = member.guild.channels.cache.get("771927920792043522"); // ID del canal de despedida
 
+    console.log(`${user.user.username} ha dejado ${user.guild.name}`); // Log the message
+
     ctx.drawImage(background, 0, 0, canvas.width, canvas.height); // Draw the background
     
     // Draw the abyss text 'User is dead'
@@ -351,22 +321,18 @@ client.on("guildMemberRemove", async (member) => {
     const imgY = y - 100; // Posición y del avatar
 
     // Draw the rounded avatar
-    console.log("Dibujando avatar redondeado");
     ctx.beginPath();
     ctx.arc(x, y, 100, 0, Math.PI * 2, true);
     ctx.closePath();
     ctx.clip();
 
     // Load the user's avatar
-    console.log("Obteniendo avatar de " + user.user.username);
     const avatar = await Canvas.loadImage(
       user.displayAvatarURL({ size: 1024, extension: "png" })
     ); 
 
-    console.log("Dibujando avatar");
     ctx.drawImage(avatar, imgX, imgY, 200, 200); // Draw the avatar
 
-    console.log("Enviando imagen"); // Log the message
     const attachment = new AttachmentBuilder(
       await canvas.toBuffer("image/png"),
       {
@@ -375,7 +341,6 @@ client.on("guildMemberRemove", async (member) => {
       }
     );
 
-    console.log("Enviando mensaje");
     channel.send({
       content: `${user.user.username} se ha perdido en el abismo y dejó de ser un gpii.`,
       files: [attachment],
@@ -386,30 +351,6 @@ client.on("guildMemberRemove", async (member) => {
     );
     console.log(error);
   }
-
-  // const { user } = member;
-  // console.log(
-  //   "//////////  El miembro " +
-  //     user.username +
-  //     " se fue del servidor  //////////"
-  // );
-  // const embed = new Discord.EmbedBuilder()
-  //   .setTitle(`${user.username} se fue del servidor`)
-  //   .setColor("Red")
-  //   .setImage(
-  //     "https://lh3.googleusercontent.com/pw/AIL4fc8T6iKYnHvYE3urtGYHWU6HeqmOJVnbYenTUz7TMr8Ie6w_McOSnMw0UNR8AC0ya-zXftEaFifiHMpcWxhfheCMtyvQQcxG3Kp4hOl08yDSh8dm1IEc_skCbCTGAW6t2iPY-Fofptv7dmgvcxM7Wb5b=w740-h740-s-no"
-  //   )
-  //   .setThumbnail(user.avatarURL())
-  //   .setFooter({
-  //     text: `${user.username} se fue del servidor`,
-  //     iconURL: client.user.avatarURL(),
-  //   })
-  //   .setTimestamp();
-
-  // const channelId = "771927920792043522";
-  // client.channels
-  //   .fetch(channelId)
-  //   .then((channel) => channel.send({ embeds: [embed] }));
 });
 
 // Handler de interacciones
