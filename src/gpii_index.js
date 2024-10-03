@@ -176,7 +176,6 @@ client.on("guildMemberAdd", async (member) => {
     const background = await Canvas.loadImage(`src/images/welcomegpii.png`); // Load the background image
 
     const user = member; // Get the user
-    console.log(user);
     const channel = member.guild.channels.cache.get("771927920792043522"); // ID del canal de bienvenida
 
     ctx.drawImage(background, 0, 0, canvas.width, canvas.height); // Draw the background
@@ -228,7 +227,7 @@ client.on("guildMemberAdd", async (member) => {
     drawRoundedRect(ctx, imgX, imgY, 250, 250, 50); // posición (x, y), ancho, alto, radio de las esquinas
 
     // Load the user's avatar
-    console.log("Obteniendo avatar de " + user.username);
+    console.log("Obteniendo avatar de " + user.user.username);
     const avatar = await Canvas.loadImage(
       user.displayAvatarURL({ size: 1024, extension: "png" })
     ); 
@@ -291,29 +290,126 @@ client.on("guildMemberAdd", async (member) => {
 client.on("guildMemberRemove", async (member) => {
   if (member.user.bot) return; // Si el miembro que salió es un bot, no hace nada
 
-  const { user } = member;
-  console.log(
-    "//////////  El miembro " +
-      user.username +
-      " se fue del servidor  //////////"
-  );
-  const embed = new Discord.EmbedBuilder()
-    .setTitle(`${user.username} se fue del servidor`)
-    .setColor("Red")
-    .setImage(
-      "https://lh3.googleusercontent.com/pw/AIL4fc8T6iKYnHvYE3urtGYHWU6HeqmOJVnbYenTUz7TMr8Ie6w_McOSnMw0UNR8AC0ya-zXftEaFifiHMpcWxhfheCMtyvQQcxG3Kp4hOl08yDSh8dm1IEc_skCbCTGAW6t2iPY-Fofptv7dmgvcxM7Wb5b=w740-h740-s-no"
-    )
-    .setThumbnail(user.avatarURL())
-    .setFooter({
-      text: `${user.username} se fue del servidor`,
-      iconURL: client.user.avatarURL(),
-    })
-    .setTimestamp();
+  try {
+    registerFont("src/fonts/MarkoOne.ttf", { family: "MarkoOne" }); // Register the font
+    registerFont("src/fonts/Khaenriah.ttf", { family: "Khaenriah" }); // Register the font
+    registerFont("src/fonts/genshin.ttf", { family: "Genshin Impact DRIP FONT" }); // Register the font
 
-  const channelId = "771927920792043522";
-  client.channels
-    .fetch(channelId)
-    .then((channel) => channel.send({ embeds: [embed] }));
+    // Function to apply text to the canvas
+    const applyText = (canvas, text) => {
+      // Function to apply text to the canvas
+      const ctx = canvas.getContext("2d");
+      let fontSize = 40;
+
+      do {
+        ctx.font = `${(fontSize -= 10)}px Genshin Impact DRIP FONT`;
+      } while (ctx.measureText(text).width > canvas.width - 50);
+
+      return ctx.font;
+    };
+
+    // Function to apply abyss text to the canvas
+    const abyssText = (canvas, text) => {
+      // Function to apply text to the canvas
+      const ctx = canvas.getContext("2d");
+      let fontSize = 70;
+
+      do {
+        ctx.font = `${(fontSize -= 1)}px Khaenriah`;
+      } while (ctx.measureText(text).width > canvas.width - 50);
+
+      return ctx.font;
+    };
+
+    const canvas = Canvas.createCanvas(1028, 468); // Create the canvas
+    const ctx = canvas.getContext("2d"); // Create the context
+
+    const background = await Canvas.loadImage(`src/images/leavegpii.png`); // Load the background image
+
+    const user = member; // Get the user
+    const channel = member.guild.channels.cache.get("771927920792043522"); // ID del canal de despedida
+
+    ctx.drawImage(background, 0, 0, canvas.width, canvas.height); // Draw the background
+    
+    // Draw the abyss text 'User is dead'
+    ctx.fillStyle = '#f5563c';
+    ctx.textAlign = 'center';
+    ctx.font = abyssText(canvas, `${user.user.username} is dead`);
+    ctx.fillText(`${user.user.username} is dead`, 514, 100);
+
+    // Draw the text 'se ha perdido en el abismo'
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = applyText(canvas, `${user.user.username} se ha perdido en el abismo`);
+    ctx.fillText(`${user.user.username} se ha perdido en el abismo`, 514, 420);
+
+    const x = 519;
+    const y = 239;
+
+    // Draw the user's avatar
+    const imgX = x - 100; // Posición x del avatar
+    const imgY = y - 100; // Posición y del avatar
+
+    // Draw the rounded avatar
+    console.log("Dibujando avatar redondeado");
+    ctx.beginPath();
+    ctx.arc(x, y, 100, 0, Math.PI * 2, true);
+    ctx.closePath();
+    ctx.clip();
+
+    // Load the user's avatar
+    console.log("Obteniendo avatar de " + user.user.username);
+    const avatar = await Canvas.loadImage(
+      user.displayAvatarURL({ size: 1024, extension: "png" })
+    ); 
+
+    console.log("Dibujando avatar");
+    ctx.drawImage(avatar, imgX, imgY, 200, 200); // Draw the avatar
+
+    console.log("Enviando imagen"); // Log the message
+    const attachment = new AttachmentBuilder(
+      await canvas.toBuffer("image/png"),
+      {
+        // Create the attachment
+        name: `byebye-${user.id}.png`,
+      }
+    );
+
+    console.log("Enviando mensaje");
+    channel.send({
+      content: `${user.user.username} se ha perdido en el abismo y dejó de ser un gpii.`,
+      files: [attachment],
+    });
+  } catch (error) {
+    channel.send(
+      "Error al ejectuar el comando >> gpiibye\n" + error.message
+    );
+    console.log(error);
+  }
+
+  // const { user } = member;
+  // console.log(
+  //   "//////////  El miembro " +
+  //     user.username +
+  //     " se fue del servidor  //////////"
+  // );
+  // const embed = new Discord.EmbedBuilder()
+  //   .setTitle(`${user.username} se fue del servidor`)
+  //   .setColor("Red")
+  //   .setImage(
+  //     "https://lh3.googleusercontent.com/pw/AIL4fc8T6iKYnHvYE3urtGYHWU6HeqmOJVnbYenTUz7TMr8Ie6w_McOSnMw0UNR8AC0ya-zXftEaFifiHMpcWxhfheCMtyvQQcxG3Kp4hOl08yDSh8dm1IEc_skCbCTGAW6t2iPY-Fofptv7dmgvcxM7Wb5b=w740-h740-s-no"
+  //   )
+  //   .setThumbnail(user.avatarURL())
+  //   .setFooter({
+  //     text: `${user.username} se fue del servidor`,
+  //     iconURL: client.user.avatarURL(),
+  //   })
+  //   .setTimestamp();
+
+  // const channelId = "771927920792043522";
+  // client.channels
+  //   .fetch(channelId)
+  //   .then((channel) => channel.send({ embeds: [embed] }));
 });
 
 // Handler de interacciones

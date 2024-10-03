@@ -89,11 +89,12 @@ module.exports = async (message, interaction) => {
 
     console.log("Enviando mensaje");
     message.channel.send({
+      content: `<@${user.id}> se ha perdido en el abismo y dejó de ser un gpii.`,
       files: [attachment],
     });
   } catch (error) {
     message.channel.send(
-      "Error al ejectuar el comando >welcome<\n" + error.message
+      "Error al ejectuar el comando >> gpibye\n" + error.message
     );
     console.log(error);
   }
