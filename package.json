@@ -1,7 +1,9 @@
 {
   "dependencies": {
+    "canvas": "^2.11.2",
     "discord.js": "^14.11.0",
     "dotenv": "^16.3.1",
+    "gifencoder": "^2.0.1",
     "mongoose": "^7.4.0"
   },
   "name": "gpiibot",
@@ -12,6 +14,5 @@
   },
   "author": "MiinishBat",
   "license": "ISC",
-  "devDependencies": {},
   "description": ""
 }
