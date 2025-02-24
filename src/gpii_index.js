@@ -38,10 +38,7 @@ client.on("ready", async (client) => {
 
   if (!mongodbURL) return;
 
-  await mongoose.connect(mongodbURL || "", {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  });
+  await mongoose.connect(mongodbURL);
 
   if (mongoose.connect) console.log("GpiiBot conectado a la base de datos.");
 
@@ -127,7 +124,9 @@ client.on("guildMemberAdd", async (member) => {
 
   try {
     registerFont("src/fonts/MarkoOne.ttf", { family: "MarkoOne" }); // Register the font
-    registerFont("src/fonts/genshin.ttf", { family: "Genshin Impact DRIP FONT" }); // Register the font
+    registerFont("src/fonts/genshin.ttf", {
+      family: "Genshin Impact DRIP FONT",
+    }); // Register the font
     registerFont("src/fonts/Khaenriah.ttf", { family: "Khaenriah" }); // Register the font
 
     // Function to apply text to the canvas
@@ -182,32 +181,32 @@ client.on("guildMemberAdd", async (member) => {
     ctx.drawImage(background, 0, 0, canvas.width, canvas.height); // Draw the background
 
     // Draw the text 'New Gpii Unlocked'
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'left';
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "left";
     ctx.font = applyText(canvas, `New Gpii Unlocked`);
     ctx.fillText(`New Gpii Unlocked`, 204, 197);
 
     // Draw the user's name
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'left';
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "left";
     ctx.font = bigText(canvas, `${user.user.username}`);
     ctx.fillText(`${user.user.username}`, 204, 248);
 
     // Draw the user's number 'Member no.##'
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'left';
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "left";
     ctx.font = applyText(canvas, `Gpii no.${user.guild.memberCount}`);
     ctx.fillText(`Gpii no.${user.guild.memberCount}`, 204, 320);
 
     // Draw the Abyss user's name'
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'left';
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "left";
     ctx.font = abyssText(canvas, `${user.user.username}`);
     ctx.fillText(`${user.user.username}`, 30, 40);
 
     // Draw the guild's name
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'right';
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "right";
     ctx.font = applyText(canvas, `${user.guild.name}`);
     ctx.fillText(`${user.guild.name}`, 998, 438);
 
@@ -229,7 +228,7 @@ client.on("guildMemberAdd", async (member) => {
     // Load the user's avatar
     const avatar = await Canvas.loadImage(
       user.displayAvatarURL({ size: 1024, extension: "png" })
-    ); 
+    );
 
     ctx.drawImage(avatar, imgX, imgY, 250, 250); // Draw the avatar
 
@@ -247,9 +246,7 @@ client.on("guildMemberAdd", async (member) => {
   } catch (error) {
     const channellog = member.guild.channels.cache.get("1227916697101406230"); // ID del canal de logs
 
-    channellog.send(
-      "Error al ejectuar el comando >welcome<\n" + error.message
-    );
+    channellog.send("Error al ejectuar el comando >welcome<\n" + error.message);
     console.log(error);
   }
 });
@@ -261,7 +258,9 @@ client.on("guildMemberRemove", async (member) => {
   try {
     registerFont("src/fonts/MarkoOne.ttf", { family: "MarkoOne" }); // Register the font
     registerFont("src/fonts/Khaenriah.ttf", { family: "Khaenriah" }); // Register the font
-    registerFont("src/fonts/genshin.ttf", { family: "Genshin Impact DRIP FONT" }); // Register the font
+    registerFont("src/fonts/genshin.ttf", {
+      family: "Genshin Impact DRIP FONT",
+    }); // Register the font
 
     // Function to apply text to the canvas
     const applyText = (canvas, text) => {
@@ -300,17 +299,20 @@ client.on("guildMemberRemove", async (member) => {
     console.log(`${user.user.username} ha dejado ${user.guild.name}`); // Log the message
 
     ctx.drawImage(background, 0, 0, canvas.width, canvas.height); // Draw the background
-    
+
     // Draw the abyss text 'User is dead'
-    ctx.fillStyle = '#f5563c';
-    ctx.textAlign = 'center';
+    ctx.fillStyle = "#f5563c";
+    ctx.textAlign = "center";
     ctx.font = abyssText(canvas, `${user.user.username} is dead`);
     ctx.fillText(`${user.user.username} is dead`, 514, 100);
 
     // Draw the text 'se ha perdido en el abismo'
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.font = applyText(canvas, `${user.user.username} se ha perdido en el abismo`);
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.font = applyText(
+      canvas,
+      `${user.user.username} se ha perdido en el abismo`
+    );
     ctx.fillText(`${user.user.username} se ha perdido en el abismo`, 514, 420);
 
     const x = 519;
@@ -329,7 +331,7 @@ client.on("guildMemberRemove", async (member) => {
     // Load the user's avatar
     const avatar = await Canvas.loadImage(
       user.displayAvatarURL({ size: 1024, extension: "png" })
-    ); 
+    );
 
     ctx.drawImage(avatar, imgX, imgY, 200, 200); // Draw the avatar
 
@@ -346,9 +348,7 @@ client.on("guildMemberRemove", async (member) => {
       files: [attachment],
     });
   } catch (error) {
-    channel.send(
-      "Error al ejectuar el comando >> gpiibye\n" + error.message
-    );
+    channel.send("Error al ejectuar el comando >> gpiibye\n" + error.message);
     console.log(error);
   }
 });

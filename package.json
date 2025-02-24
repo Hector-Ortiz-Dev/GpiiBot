@@ -1,18 +1,25 @@
 {
-  "dependencies": {
-    "canvas": "^2.11.2",
-    "discord.js": "^14.11.0",
-    "dotenv": "^16.3.1",
-    "gifencoder": "^2.0.1",
-    "mongoose": "^7.4.0"
-  },
   "name": "gpiibot",
-  "version": "0.1.1",
+  "version": "0.1.6",
   "main": "src/gpii_index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hector-Ortiz-Dev/GpiiBot.git"
+  },
+  "keywords": [],
   "author": "MiinishBat",
   "license": "ISC",
-  "description": ""
+  "bugs": {
+    "url": "https://github.com/Hector-Ortiz-Dev/GpiiBot/issues"
+  },
+  "homepage": "https://github.com/Hector-Ortiz-Dev/GpiiBot#readme",
+  "description": "",
+  "dependencies": {
+    "canvas": "^3.1.0",
+    "discord.js": "^14.18.0",
+    "mongoose": "^8.10.1"
+  }
 }
