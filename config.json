@@ -1,6 +1,6 @@
 {
   "prefix": "gp",
-  "token": "MTEyOTU5NDgwNzMyMTM3MDY3NQ.GVWHc_.9LdioYeIpZHqmt6k6oYZDYtzqlcqX0TNjMEJ64",
+  "token": "MTEyOTU5NDgwNzMyMTM3MDY3NQ.GdyStI.HAGdwkio2xqSOZblANZ_Zkp9G_TSB8rEpyW4WY",
   "mongodburl": "mongodb+srv://MiinishBat:A21N12H682RvbfHD@gpiibot.nzrnxdy.mongodb.net/?retryWrites=true&w=majority",
-  "bot_version": "v0.1.6"
+  "bot_version": "Version 1.0.0"
 }

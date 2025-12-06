@@ -1,8 +1,18 @@
+const GuildConfig = require("../guildConfig");
+
+async function getLogChannel(guild) {
+  const config = await GuildConfig.findOne({ guildId: guild.id });
+  if (!config || !config.logChannelId) return null;
+  return guild.channels.cache.get(config.logChannelId);
+}
+
 module.exports = {
   channelCreate: async (channel, Discord) => {
     console.log("//////////  Canal creado  //////////");
 
     try {
+      const aChannel = await getLogChannel(channel.guild);
+      if (!aChannel) return;
       channel.guild
         .fetchAuditLogs({
           type: Discord.AuditLogEvent.ChannelCreate,
@@ -21,9 +31,6 @@ module.exports = {
           if (type == 6) type = "Tienda";
           if (type == 13) type = "Hilo de texto";
           if (type == 15) type = "Hilo de voz";
-
-          const channelID = "1227916697101406230";
-          const aChannel = await channel.guild.channels.cache.get(channelID);
 
           const embed = new Discord.EmbedBuilder()
             .setColor("Green")
@@ -67,6 +74,8 @@ module.exports = {
   channelDelete: async (channel, Discord) => {
     console.log("//////////  Canal eliminado  //////////");
 
+    const aChannel = await getLogChannel(channel.guild);
+    if (!aChannel) return;
     channel.guild
       .fetchAuditLogs({
         type: Discord.AuditLogEvent.ChannelDelete,
@@ -85,9 +94,6 @@ module.exports = {
         if (type == 6) type = "Tienda";
         if (type == 13) type = "Hilo de texto";
         if (type == 15) type = "Hilo de voz";
-
-        const channelID = "1227916697101406230";
-        const aChannel = await channel.guild.channels.cache.get(channelID);
 
         const embed = new Discord.EmbedBuilder()
           .setColor("Red")
@@ -123,6 +129,8 @@ module.exports = {
   guildBanAdd: async (member, Discord) => {
     console.log("//////////  Miembro baneado  //////////");
 
+    const aChannel = await getLogChannel(member.guild);
+    if (!aChannel) return;
     member.guild
       .fetchAuditLogs({
         type: Discord.AuditLogEvent.GuildBanAdd,
@@ -133,9 +141,6 @@ module.exports = {
         const name = member.user.username;
         const id = member.user.id;
         const reason = audit.entries.first().reason;
-
-        const channelID = "1227916697101406230";
-        const aChannel = await member.guild.channels.cache.get(channelID);
 
         const embed = new Discord.EmbedBuilder()
           .setColor("Red")
@@ -179,6 +184,8 @@ module.exports = {
   guildBanRemove: async (member, Discord) => {
     console.log("//////////  Miembro desbaneado  //////////");
 
+    const aChannel = await getLogChannel(member.guild);
+    if (!aChannel) return;
     member.guild
       .fetchAuditLogs({
         type: Discord.AuditLogEvent.GuildBanRemove,
@@ -188,9 +195,6 @@ module.exports = {
 
         const name = member.user.username;
         const id = member.user.id;
-
-        const channelID = "1227916697101406230";
-        const aChannel = await member.guild.channels.cache.get(channelID);
 
         const embed = new Discord.EmbedBuilder()
           .setColor("Yellow")
@@ -229,13 +233,11 @@ module.exports = {
   messageDelete: async (message, Discord) => {
     if (message.author.bot) return; // Si el mensaje fue enviado por un bot, no hace nada
 
-    // Omitir canal de musica, moderacion y logs
-    if (
-      message.channel.id == "880168598738444298" || //Canal de moderacion
-      message.channel.id == "1227916697101406230" || //Canal de logs
-      message.channel.id == "780188454666895390" //Canal de musica
-    )
-      return;
+    const aChannel = await getLogChannel(message.guild);
+    if (!aChannel) return;
+
+    // No registrar mensajes borrados en el mismo canal de logs
+    if (message.channel.id === aChannel.id) return;
 
     console.log("//////////  Mensaje eliminado  //////////");
 
@@ -247,11 +249,7 @@ module.exports = {
         const { executor } = audit.entries.first();
 
         const mes = message.content;
-
         if (!mes) return;
-
-        const channelID = "1227916697101406230";
-        const aChannel = await message.guild.channels.cache.get(channelID);
 
         const embed = new Discord.EmbedBuilder()
           .setTitle("Mensaje eliminado")
@@ -290,13 +288,11 @@ module.exports = {
   messageUpdate: async (message, newMessage, Discord) => {
     if (message.author.bot) return; // Si el mensaje fue enviado por un bot, no hace nada
 
-    // Omitir canal de musica
-    if (
-      message.channel.id == "880168598738444298" || //Canal de moderacion
-      message.channel.id == "1227916697101406230" || //Canal de logs
-      message.channel.id == "780188454666895390" //Canal de musica
-    )
-      return;
+    const aChannel = await getLogChannel(message.guild);
+    if (!aChannel) return;
+
+    // No registrar mensajes editados en el mismo canal de logs
+    if (message.channel.id === aChannel.id) return;
 
     console.log("//////////  Mensaje editado  //////////");
 
@@ -317,9 +313,6 @@ module.exports = {
         } else if (mes.includes("https")) {
           return;
         }
-
-        const channelID = "1227916697101406230";
-        const aChannel = await message.guild.channels.cache.get(channelID);
 
         const embed = new Discord.EmbedBuilder()
           .setTitle("Mensaje editado")
@@ -363,15 +356,14 @@ module.exports = {
   roleCreate: async (role, Discord) => {
     console.log("//////////  Rol creado  //////////");
 
+    const aChannel = await getLogChannel(role.guild);
+    if (!aChannel) return;
     role.guild
       .fetchAuditLogs({
         type: Discord.AuditLogEvent.RoleCreate,
       })
       .then(async (audit) => {
         const { executor } = audit.entries.first();
-
-        const channelID = "1227916697101406230";
-        const aChannel = await role.guild.channels.cache.get(channelID);
 
         const embed = new Discord.EmbedBuilder()
           .setTitle("Rol creado")
@@ -401,15 +393,14 @@ module.exports = {
   roleDelete: async (role, Discord) => {
     console.log("//////////  Rol eliminado  //////////");
 
+    const aChannel = await getLogChannel(role.guild);
+    if (!aChannel) return;
     role.guild
       .fetchAuditLogs({
         type: Discord.AuditLogEvent.RoleDelete,
       })
       .then(async (audit) => {
         const { executor } = audit.entries.first();
-
-        const channelID = "1227916697101406230";
-        const aChannel = await role.guild.channels.cache.get(channelID);
 
         const embed = new Discord.EmbedBuilder()
           .setTitle("Rol eliminado")

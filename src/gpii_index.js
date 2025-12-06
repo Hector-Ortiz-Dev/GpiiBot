@@ -10,10 +10,8 @@ const token = config.token;
 const bot_version = config.bot_version;
 
 const modLogs = require("./events/modLogs.js");
-
-const { AttachmentBuilder } = require("discord.js");
-const Canvas = require("canvas");
-const { registerFont } = require("canvas");
+const canvasUtils = require("./canvasUtils.js");
+const GuildConfig = require("./guildConfig.js");
 
 // This is your client. Some people call it `bot`, some people call it `self`,
 // some might call it `cootchie`. Either way, when you see `client.something`, or `bot.something`,
@@ -31,6 +29,26 @@ fs.readdirSync("src/slash_commands").forEach((file) => {
   const command = require("./slash_commands/" + file);
   commands.push(command.data.toJSON());
 });
+
+const rest = new Discord.REST({ version: "10" }).setToken(token);
+
+(async () => {
+  try {
+    console.log(
+      "Comenzó la actualización de los comandos de la aplicación (/)."
+    );
+
+    await rest.put(Discord.Routes.applicationCommands("1129594807321370675"), {
+      body: commands,
+    });
+
+    console.log(
+      "Los comandos de la aplicación (/) se actualizaron correctamente."
+    );
+  } catch (error) {
+    console.error(error);
+  }
+})();
 
 client.on("ready", async (client) => {
   // Evento cuando el bot se enciende
@@ -51,13 +69,13 @@ client.on("guildCreate", (guild) => {
   console.log(
     `Me he unido al servidor: ${guild.name} (id: ${guild.id}). El servidor ${guild.memberCount} miembros!`
   );
-  client.user.setActivity(`Serving ${client.guilds.size} servers`);
+  client.user.setActivity(`[GpiiBot ${bot_version}]`);
 });
 
 client.on("guildDelete", (guild) => {
   // this event triggers when the bot is removed from a guild.
   console.log(`Me sacaron del servidor: ${guild.name} (id: ${guild.id})`);
-  client.user.setActivity(`Serving ${client.guilds.size} servers`);
+  client.user.setActivity(`[GpiiBot ${bot_version}]`);
 });
 
 // Ejecucion de comandos
@@ -77,278 +95,66 @@ client.on("messageCreate", async (message) => {
   } catch (error) {
     console.log("No se pudo encontrar el comando: " + command);
   }
-
-  const rest = new Discord.REST({ version: "10" }).setToken(token);
-
-  (async () => {
-    try {
-      console.log(
-        "Comenzó la actualización de los comandos de la aplicación (/)."
-      );
-
-      await rest.put(
-        Discord.Routes.applicationGuildCommands(
-          "1129594807321370675",
-          "771927920197238784"
-        ),
-        { body: commands }
-      );
-
-      console.log(
-        "Los comandos de la aplicación (/) se actualizaron correctamente."
-      );
-    } catch (error) {
-      console.error(error);
-    }
-  })();
 });
 
 // Nuevo miembro en el server
 client.on("guildMemberAdd", async (member) => {
-  if (member.user.bot) return; // Si el miembro que se unió es un bot, no hace nada
-
-  function drawRoundedRect(ctx, x, y, width, height, radius) {
-    ctx.beginPath();
-    ctx.moveTo(x + radius, y); // Comenzar en la esquina superior izquierda, pero desplazado por el radio
-    ctx.lineTo(x + width - radius, y); // Línea hacia la esquina superior derecha, menos el radio
-    ctx.quadraticCurveTo(x + width, y, x + width, y + radius); // Arco hacia abajo a la derecha
-    ctx.lineTo(x + width, y + height - radius); // Línea hacia la esquina inferior derecha
-    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height); // Arco hacia la izquierda abajo
-    ctx.lineTo(x + radius, y + height); // Línea hacia la esquina inferior izquierda
-    ctx.quadraticCurveTo(x, y + height, x, y + height - radius); // Arco hacia arriba a la izquierda
-    ctx.lineTo(x, y + radius); // Línea hacia arriba
-    ctx.quadraticCurveTo(x, y, x + radius, y); // Arco hacia la derecha arriba
-    ctx.closePath();
-    ctx.clip(); // Clip el rectángulo con bordes redondeados
-  }
+  if (member.user.bot) return;
 
   try {
-    registerFont("src/fonts/MarkoOne.ttf", { family: "MarkoOne" }); // Register the font
-    registerFont("src/fonts/genshin.ttf", {
-      family: "Genshin Impact DRIP FONT",
-    }); // Register the font
-    registerFont("src/fonts/Khaenriah.ttf", { family: "Khaenriah" }); // Register the font
+    const config = await GuildConfig.findOne({ guildId: member.guild.id });
+    if (!config || !config.welcomeChannelId) return;
 
-    // Function to apply text to the canvas
-    const applyText = (canvas, text) => {
-      // Function to apply text to the canvas
-      const ctx = canvas.getContext("2d");
-      let fontSize = 40;
+    const channel = member.guild.channels.cache.get(config.welcomeChannelId);
+    if (!channel) return;
 
-      do {
-        ctx.font = `${(fontSize -= 10)}px MarkoOne`;
-      } while (ctx.measureText(text).width > canvas.width - 500);
-
-      return ctx.font;
-    };
-
-    // Function to apply big text to the canvas
-    const bigText = (canvas, text) => {
-      // Function to apply text to the canvas
-      const ctx = canvas.getContext("2d");
-      let fontSize = 60;
-
-      do {
-        ctx.font = `${(fontSize -= 1)}px Genshin Impact DRIP FONT`;
-      } while (ctx.measureText(text).width > 360); // Mientras el texto sea mayor al ancho del canvas
-
-      return ctx.font;
-    };
-
-    // Function to apply abyss text to the canvas
-    const abyssText = (canvas, text) => {
-      // Function to apply text to the canvas
-      const ctx = canvas.getContext("2d");
-      let fontSize = 40;
-
-      do {
-        ctx.font = `${(fontSize -= 1)}px Khaenriah`;
-      } while (ctx.measureText(text).width > canvas.width - 50);
-
-      return ctx.font;
-    };
-
-    const canvas = Canvas.createCanvas(1028, 468); // Create the canvas
-    const ctx = canvas.getContext("2d"); // Create the context
-
-    const background = await Canvas.loadImage(`src/images/welcomegpii.png`); // Load the background image
-
-    const user = member; // Get the user
-    const channel = member.guild.channels.cache.get("771927920792043522"); // ID del canal de bienvenida
-
-    console.log(`${user.user.username} se ha unido a ${user.guild.name}`); // Log the message
-
-    ctx.drawImage(background, 0, 0, canvas.width, canvas.height); // Draw the background
-
-    // Draw the text 'New Gpii Unlocked'
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "left";
-    ctx.font = applyText(canvas, `New Gpii Unlocked`);
-    ctx.fillText(`New Gpii Unlocked`, 204, 197);
-
-    // Draw the user's name
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "left";
-    ctx.font = bigText(canvas, `${user.user.username}`);
-    ctx.fillText(`${user.user.username}`, 204, 248);
-
-    // Draw the user's number 'Member no.##'
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "left";
-    ctx.font = applyText(canvas, `Gpii no.${user.guild.memberCount}`);
-    ctx.fillText(`Gpii no.${user.guild.memberCount}`, 204, 320);
-
-    // Draw the Abyss user's name'
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "left";
-    ctx.font = abyssText(canvas, `${user.user.username}`);
-    ctx.fillText(`${user.user.username}`, 30, 40);
-
-    // Draw the guild's name
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "right";
-    ctx.font = applyText(canvas, `${user.guild.name}`);
-    ctx.fillText(`${user.guild.name}`, 998, 438);
-
-    // Draw stars
-    const star = await Canvas.loadImage(`src/images/star.png`); // Load the star image
-
-    const starX = 220.5 - 18.5; // Posición x de la estrella
-    const starY = 272 - 18; // Posición y de la estrella
-
-    ctx.drawImage(star, starX, starY, 37, 36); // Draw the star
-
-    // Draw the user's avatar
-    const imgX = 690 - 125; // Posición x del avatar
-    const imgY = 234 - 125; // Posición y del avatar
-
-    // Llamar la función para crear una máscara con bordes redondeados
-    drawRoundedRect(ctx, imgX, imgY, 250, 250, 50); // posición (x, y), ancho, alto, radio de las esquinas
-
-    // Load the user's avatar
-    const avatar = await Canvas.loadImage(
-      user.displayAvatarURL({ size: 1024, extension: "png" })
-    );
-
-    ctx.drawImage(avatar, imgX, imgY, 250, 250); // Draw the avatar
-
-    const attachment = new AttachmentBuilder(
-      await canvas.toBuffer("image/png"),
-      {
-        // Create the attachment
-        name: `welcome-${user.id}.png`,
-      }
-    );
+    console.log(`${member.user.username} se ha unido a ${member.guild.name}`);
+    const attachment = await canvasUtils.createWelcomeImage(member);
     channel.send({
-      content: `El nuevo gpii <@${user.id}> se ha unido al servidor!`,
+      content: `<@${member.id}> se ha unido al servidor!`,
       files: [attachment],
     });
   } catch (error) {
-    const channellog = member.guild.channels.cache.get("1227916697101406230"); // ID del canal de logs
-
-    channellog.send("Error al ejectuar el comando >welcome<\n" + error.message);
+    const errorConfig = await GuildConfig.findOne({ guildId: member.guild.id });
+    const channellog = errorConfig
+      ? member.guild.channels.cache.get(errorConfig.logChannelId)
+      : null;
+    if (channellog) {
+      channellog.send(
+        "Error al generar la imagen de bienvenida:\n" + error.message
+      );
+    }
     console.log(error);
   }
 });
 
 // Un miembro ha dejado el server
 client.on("guildMemberRemove", async (member) => {
-  if (member.user.bot) return; // Si el miembro que salió es un bot, no hace nada
+  if (member.user.bot) return;
 
   try {
-    registerFont("src/fonts/MarkoOne.ttf", { family: "MarkoOne" }); // Register the font
-    registerFont("src/fonts/Khaenriah.ttf", { family: "Khaenriah" }); // Register the font
-    registerFont("src/fonts/genshin.ttf", {
-      family: "Genshin Impact DRIP FONT",
-    }); // Register the font
+    const config = await GuildConfig.findOne({ guildId: member.guild.id });
+    if (!config || !config.welcomeChannelId) return;
 
-    // Function to apply text to the canvas
-    const applyText = (canvas, text) => {
-      // Function to apply text to the canvas
-      const ctx = canvas.getContext("2d");
-      let fontSize = 40;
+    const channel = member.guild.channels.cache.get(config.welcomeChannelId);
+    if (!channel) return;
 
-      do {
-        ctx.font = `${(fontSize -= 10)}px Genshin Impact DRIP FONT`;
-      } while (ctx.measureText(text).width > canvas.width - 50);
-
-      return ctx.font;
-    };
-
-    // Function to apply abyss text to the canvas
-    const abyssText = (canvas, text) => {
-      // Function to apply text to the canvas
-      const ctx = canvas.getContext("2d");
-      let fontSize = 70;
-
-      do {
-        ctx.font = `${(fontSize -= 1)}px Khaenriah`;
-      } while (ctx.measureText(text).width > canvas.width - 50);
-
-      return ctx.font;
-    };
-
-    const canvas = Canvas.createCanvas(1028, 468); // Create the canvas
-    const ctx = canvas.getContext("2d"); // Create the context
-
-    const background = await Canvas.loadImage(`src/images/leavegpii.png`); // Load the background image
-
-    const user = member; // Get the user
-    const channel = member.guild.channels.cache.get("771927920792043522"); // ID del canal de despedida
-
-    console.log(`${user.user.username} ha dejado ${user.guild.name}`); // Log the message
-
-    ctx.drawImage(background, 0, 0, canvas.width, canvas.height); // Draw the background
-
-    // Draw the abyss text 'User is dead'
-    ctx.fillStyle = "#f5563c";
-    ctx.textAlign = "center";
-    ctx.font = abyssText(canvas, `${user.user.username} is dead`);
-    ctx.fillText(`${user.user.username} is dead`, 514, 100);
-
-    // Draw the text 'se ha perdido en el abismo'
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "center";
-    ctx.font = applyText(
-      canvas,
-      `${user.user.username} se ha perdido en el abismo`
-    );
-    ctx.fillText(`${user.user.username} se ha perdido en el abismo`, 514, 420);
-
-    const x = 519;
-    const y = 239;
-
-    // Draw the user's avatar
-    const imgX = x - 100; // Posición x del avatar
-    const imgY = y - 100; // Posición y del avatar
-
-    // Draw the rounded avatar
-    ctx.beginPath();
-    ctx.arc(x, y, 100, 0, Math.PI * 2, true);
-    ctx.closePath();
-    ctx.clip();
-
-    // Load the user's avatar
-    const avatar = await Canvas.loadImage(
-      user.displayAvatarURL({ size: 1024, extension: "png" })
-    );
-
-    ctx.drawImage(avatar, imgX, imgY, 200, 200); // Draw the avatar
-
-    const attachment = new AttachmentBuilder(
-      await canvas.toBuffer("image/png"),
-      {
-        // Create the attachment
-        name: `byebye-${user.id}.png`,
-      }
-    );
-
+    console.log(`${member.user.username} ha dejado ${member.guild.name}`);
+    const attachment = await canvasUtils.createLeaveImage(member);
     channel.send({
-      content: `${user.user.username} se ha perdido en el abismo y dejó de ser un gpii.`,
+      content: `${member.user.username} se ha perdido en el abismo y desapareció del servidor.`,
       files: [attachment],
     });
   } catch (error) {
-    channel.send("Error al ejectuar el comando >> gpiibye\n" + error.message);
+    const errorConfig = await GuildConfig.findOne({ guildId: member.guild.id });
+    const channellog = errorConfig
+      ? member.guild.channels.cache.get(errorConfig.logChannelId)
+      : null;
+    if (channellog) {
+      channellog.send(
+        "Error al generar la imagen de despedida:\n" + error.message
+      );
+    }
     console.log(error);
   }
 });
