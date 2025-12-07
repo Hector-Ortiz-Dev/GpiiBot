@@ -6,7 +6,7 @@ const config = require("../config.json");
 const { time, timeStamp } = require("node:console");
 
 const mongodbURL = config.mongodburl;
-const token = config.token;
+const token = process.env.DISCORD_TOKEN || config.token;
 const bot_version = config.bot_version;
 
 const modLogs = require("./events/modLogs.js");
