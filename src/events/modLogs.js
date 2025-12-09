@@ -8,215 +8,186 @@ async function getLogChannel(guild) {
   return guild.channels.cache.get(config.logChannelId);
 }
 
+const channelTypes = {
+  0: "Texto",
+  2: "Voz",
+  4: "Categoría",
+  5: "Anuncios",
+  10: "Hilo de noticias",
+  11: "Hilo público",
+  12: "Hilo privado",
+  13: "Stage",
+  15: "Foro",
+};
+
 module.exports = {
-  channelCreate: async (channel, Discord) => {
+  channelCreate: async (channel) => {
     console.log("//////////  Canal creado  //////////");
 
     try {
       const aChannel = await getLogChannel(channel.guild);
       if (!aChannel) return;
-      channel.guild
-        .fetchAuditLogs({
-          type: Discord.AuditLogEvent.ChannelCreate,
+
+      const auditLogs = await channel.guild.fetchAuditLogs({
+        type: AuditLogEvent.ChannelCreate,
+        limit: 5,
+      });
+
+      const log = auditLogs.entries.find(
+        (l) =>
+          l.target.id === channel.id && Date.now() - l.createdTimestamp < 5000
+      );
+      if (!log) return;
+
+      const { executor } = log;
+      const type = channelTypes[channel.type] || "Desconocido";
+
+      const embed = new EmbedBuilder()
+        .setColor("Green")
+        .setTitle("Canal creado")
+        .setThumbnail(assets.images.channelCreateThumbnail)
+        .setImage(assets.images.channelCreateImage)
+        .addFields(
+          {
+            name: "Nombre del canal",
+            value: `${channel.name}  (<#${channel.id}>)`,
+          },
+          { name: "Tipo de canal", value: type, inline: true },
+          { name: "Creado por", value: `<@${executor.id}>`, inline: true }
+        )
+        .setFooter({
+          iconURL: executor.displayAvatarURL(),
+          text: `${executor.username} creó un canal`,
         })
-        .then(async (audit) => {
-          const { executor } = audit.entries.first();
+        .setTimestamp();
 
-          const name = channel.name;
-          const id = channel.id;
-          let type = channel.type;
-
-          if (type == 0) type = "Texto";
-          if (type == 2) type = "Voz";
-          if (type == 4) type = "Categoría";
-          if (type == 5) type = "Noticias";
-          if (type == 6) type = "Tienda";
-          if (type == 13) type = "Hilo de texto";
-          if (type == 15) type = "Hilo de voz";
-
-          const embed = new Discord.EmbedBuilder()
-            .setColor("Green")
-            .setTitle("Canal creado")
-            .setThumbnail(assets.images.channelCreateThumbnail)
-            .setImage(assets.images.channelCreateImage)
-            .addFields({
-              name: "Nombre del canal",
-              value: `${name}  (<#${id}>)`,
-              inline: false,
-            })
-            .addFields({
-              name: "Tipo de canal",
-              value: `${type}`,
-              inline: false,
-            })
-            .addFields({ name: "Id del canal", value: `${id}`, inline: false })
-            .addFields({
-              name: "Creado por",
-              value: `<@${executor.id}>`,
-              inline: false,
-            })
-            .setFooter({
-              iconURL: executor.displayAvatarURL(),
-              text: `${executor.username} creó un canal`,
-            })
-            .setTimestamp();
-
-          aChannel.send({ embeds: [embed] });
-        });
+      await aChannel.send({ embeds: [embed] });
     } catch (error) {
       console.log('Error al ejecutar el comando "channelCreate"');
       console.log(error);
     }
   },
 
-  channelDelete: async (channel, Discord) => {
+  channelDelete: async (channel) => {
     console.log("//////////  Canal eliminado  //////////");
+    try {
+      const aChannel = await getLogChannel(channel.guild);
+      if (!aChannel) return;
 
-    const aChannel = await getLogChannel(channel.guild);
-    if (!aChannel) return;
-    channel.guild
-      .fetchAuditLogs({
-        type: Discord.AuditLogEvent.ChannelDelete,
-      })
-      .then(async (audit) => {
-        const { executor } = audit.entries.first();
-
-        const name = channel.name;
-        const id = channel.id;
-        let type = channel.type;
-
-        if (type == 0) type = "Texto";
-        if (type == 2) type = "Voz";
-        if (type == 4) type = "Categoría";
-        if (type == 5) type = "Noticias";
-        if (type == 6) type = "Tienda";
-        if (type == 13) type = "Hilo de texto";
-        if (type == 15) type = "Hilo de voz";
-
-        const embed = new Discord.EmbedBuilder()
-          .setColor("Red")
-          .setTitle("Canal eliminado")
-          .setThumbnail(assets.images.channelDeleteThumbnail)
-          .setImage(assets.images.channelDeleteImage)
-          .addFields({
-            name: "Nombre del canal",
-            value: `${name}`,
-            inline: false,
-          })
-          .addFields({ name: "Tipo de canal", value: `${type}`, inline: false })
-          .addFields({ name: "Id del canal", value: `${id}`, inline: false })
-          .addFields({
-            name: "Borrado por",
-            value: `<@${executor.id}>`,
-            inline: false,
-          })
-          .setFooter({
-            iconURL: executor.displayAvatarURL(),
-            text: `${executor.username} eliminó un canal`,
-          })
-          .setTimestamp();
-
-        aChannel.send({ embeds: [embed] });
+      const auditLogs = await channel.guild.fetchAuditLogs({
+        type: AuditLogEvent.ChannelDelete,
+        limit: 5,
       });
+
+      const log = auditLogs.entries.find(
+        (l) =>
+          l.target.id === channel.id && Date.now() - l.createdTimestamp < 5000
+      );
+      // Si no se encuentra un registro específico, es mejor no registrar nada
+      // para evitar atribuir la acción a la persona equivocada.
+      if (!log) return;
+
+      const { executor } = log;
+      const type = channelTypes[channel.type] || "Desconocido";
+
+      const embed = new EmbedBuilder()
+        .setColor("Red")
+        .setTitle("Canal eliminado")
+        .setThumbnail(assets.images.channelDeleteThumbnail)
+        .setImage(assets.images.channelDeleteImage)
+        .addFields(
+          { name: "Nombre del canal", value: `\`${channel.name}\`` },
+          { name: "Tipo de canal", value: type, inline: true },
+          { name: "Eliminado por", value: `<@${executor.id}>`, inline: true }
+        )
+        .setFooter({
+          iconURL: executor.displayAvatarURL(),
+          text: `${executor.username} eliminó un canal`,
+        })
+        .setTimestamp();
+
+      await aChannel.send({ embeds: [embed] });
+    } catch (error) {
+      console.log('Error en el evento "channelDelete":', error);
+    }
   },
 
-  guildBanAdd: async (member, Discord) => {
+  guildBanAdd: async (ban) => {
     console.log("//////////  Miembro baneado  //////////");
+    try {
+      const aChannel = await getLogChannel(ban.guild);
+      if (!aChannel) return;
 
-    const aChannel = await getLogChannel(member.guild);
-    if (!aChannel) return;
-    member.guild
-      .fetchAuditLogs({
-        type: Discord.AuditLogEvent.GuildBanAdd,
-      })
-      .then(async (audit) => {
-        const { executor } = audit.entries.first();
-
-        const name = member.user.username;
-        const id = member.user.id;
-        const reason = audit.entries.first().reason;
-
-        const embed = new Discord.EmbedBuilder()
-          .setColor("Red")
-          .setTitle("Miembro baneado")
-          .setThumbnail(assets.images.guildBanAddThumbnail)
-          .setImage(assets.images.guildBanAddImage)
-          .addFields({
-            name: "Nombre del baneado",
-            value: `${name} (<@${id}>)`,
-            inline: false,
-          })
-          .addFields({
-            name: "Id del baneado",
-            value: `${id}`,
-            inline: false,
-          })
-          .addFields({
-            name: "Motivo de baneo",
-            value: `${reason || "Sin motivo"}`,
-            inline: false,
-          })
-          .addFields({
-            name: "Baneado por",
-            value: `<@${executor.id}>`,
-            inline: false,
-          })
-          .setFooter({
-            iconURL: executor.displayAvatarURL(),
-            text: `${executor.username} baneó a ${name}`,
-          })
-          .setTimestamp();
-
-        aChannel.send({ embeds: [embed] });
+      const auditLogs = await ban.guild.fetchAuditLogs({
+        type: AuditLogEvent.MemberBanAdd,
+        limit: 1,
       });
+
+      const log = auditLogs.entries.first();
+      if (!log || log.target.id !== ban.user.id) return;
+
+      const { executor, reason } = log;
+
+      const embed = new EmbedBuilder()
+        .setColor("Red")
+        .setTitle("Miembro baneado")
+        .setThumbnail(assets.images.guildBanAddThumbnail)
+        .setImage(assets.images.guildBanAddImage)
+        .addFields(
+          { name: "Miembro", value: `${ban.user.tag} (<@${ban.user.id}>)` },
+          { name: "Baneado por", value: `<@${executor.id}>` },
+          { name: "Motivo", value: reason || "Sin motivo especificado." }
+        )
+        .setFooter({
+          iconURL: executor.displayAvatarURL(),
+          text: `${executor.username} baneó a ${ban.user.username}`,
+        })
+        .setTimestamp();
+
+      await aChannel.send({ embeds: [embed] });
+    } catch (error) {
+      console.log('Error en el evento "guildBanAdd":', error);
+    }
   },
 
-  guildBanRemove: async (member, Discord) => {
+  guildBanRemove: async (ban) => {
     console.log("//////////  Miembro desbaneado  //////////");
+    try {
+      const aChannel = await getLogChannel(ban.guild);
+      if (!aChannel) return;
 
-    const aChannel = await getLogChannel(member.guild);
-    if (!aChannel) return;
-    member.guild
-      .fetchAuditLogs({
-        type: Discord.AuditLogEvent.GuildBanRemove,
-      })
-      .then(async (audit) => {
-        const { executor } = audit.entries.first();
-
-        const name = member.user.username;
-        const id = member.user.id;
-
-        const embed = new Discord.EmbedBuilder()
-          .setColor("Yellow")
-          .setTitle("Usuario desbaneado")
-          .setThumbnail(assets.images.guildBanRemoveThumbnail)
-          .setImage(assets.images.guildBanRemoveImage)
-          .addFields({
-            name: "Nombre del desbaneado",
-            value: `${name} (<@${id}>)`,
-            inline: false,
-          })
-          .addFields({
-            name: "Id del desbaneado",
-            value: `${id}`,
-            inline: false,
-          })
-          .addFields({
-            name: "Desbaneado por",
-            value: `<@${executor.id}>`,
-            inline: false,
-          })
-          .setFooter({
-            iconURL: executor.displayAvatarURL(),
-            text: `${executor.username} desbaneó a ${name}`,
-          })
-          .setTimestamp();
-
-        aChannel.send({ embeds: [embed] });
+      const auditLogs = await ban.guild.fetchAuditLogs({
+        type: AuditLogEvent.MemberBanRemove,
+        limit: 1,
       });
+
+      const log = auditLogs.entries.first();
+      if (!log || log.target.id !== ban.user.id) return;
+
+      const { executor } = log;
+
+      const embed = new EmbedBuilder()
+        .setColor("Yellow")
+        .setTitle("Usuario desbaneado")
+        .setThumbnail(assets.images.guildBanRemoveThumbnail)
+        .setImage(assets.images.guildBanRemoveImage)
+        .addFields(
+          { name: "Miembro", value: `${ban.user.tag} (<@${ban.user.id}>)` },
+          { name: "Desbaneado por", value: `<@${executor.id}>` }
+        )
+        .setFooter({
+          iconURL: executor.displayAvatarURL(),
+          text: `${executor.username} desbaneó a ${ban.user.username}`,
+        })
+        .setTimestamp();
+
+      await aChannel.send({ embeds: [embed] });
+    } catch (error) {
+      console.log('Error en el evento "guildBanRemove":', error);
+    }
   },
 
-  messageDelete: async (message, Discord) => {
+  messageDelete: async (message) => {
     if (message.author.bot) return; // Si el mensaje fue enviado por un bot, no hace nada
 
     const aChannel = await getLogChannel(message.guild);
