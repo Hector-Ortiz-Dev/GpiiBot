@@ -287,122 +287,116 @@ module.exports = {
 
     console.log("//////////  Mensaje editado  //////////");
 
-    message.guild
-      .fetchAuditLogs({
-        type: Discord.AuditLogEvent.MessageUpdate,
-      })
-      .then(async (audit) => {
-        const { executor } = audit.entries.first();
+    try {
+      const oldContent = message.content;
+      const newContent = newMessage.content;
 
-        const mes = message.content;
+      // Si el contenido no cambió (ej: solo se cargó un embed), no hace nada.
+      if (oldContent === newContent) return;
+      // Si el mensaje antiguo está vacío, no registrar.
+      if (!oldContent) return;
 
-        // Si el mensaje no tiene contenido, no hace nada
-        if (!mes) return;
-        // Si el mensaje es un enlace, no hace nada
-        if (mes.includes("http")) {
-          return;
-        } else if (mes.includes("https")) {
-          return;
-        }
+      const embed = new EmbedBuilder()
+        .setTitle("Mensaje editado")
+        .setColor("Yellow")
+        .setURL(newMessage.url)
+        .setThumbnail(assets.images.messageUpdateThumbnail)
+        .setImage(assets.images.messageUpdateImage)
+        .addFields(
+          { name: "Autor", value: `<@${message.author.id}>` },
+          { name: "Canal", value: `${message.channel}` },
+          {
+            name: "Mensaje antiguo",
+            value: `\`\`\`${oldContent.slice(0, 1020)}\`\`\``,
+          },
+          {
+            name: "Mensaje nuevo",
+            value: `\`\`\`${newContent.slice(0, 1020)}\`\`\``,
+          }
+        )
+        .setFooter({
+          text: `${message.author.username} editó un mensaje`,
+          iconURL: message.author.displayAvatarURL(),
+        })
+        .setTimestamp();
 
-        const embed = new Discord.EmbedBuilder()
-          .setTitle("Mensaje editado")
-          .setColor("Yellow")
-          .setThumbnail(assets.images.messageUpdateThumbnail)
-          .setImage(assets.images.messageUpdateImage)
-          .addFields({
-            name: "Antiguo mensaje",
-            value: `${mes}`,
-            inline: false,
-          })
-          .addFields({
-            name: "Nuevo mensaje",
-            value: `${newMessage}`,
-            inline: false,
-          })
-          .addFields({
-            name: "Canal del mensaje",
-            value: `${message.channel}`,
-            inline: false,
-          })
-          .addFields({
-            name: "Editado por",
-            value: `<@${executor.id}>`,
-            inline: false,
-          })
-          .setFooter({
-            text: `${executor.username} editó un mensaje`,
-            iconURL: executor.displayAvatarURL(),
-          })
-          .setTimestamp();
-
-        aChannel.send({ embeds: [embed] });
-      });
+      await aChannel.send({ embeds: [embed] });
+    } catch (error) {
+      console.log('Error en el evento "messageUpdate":', error);
+    }
   },
 
-  roleCreate: async (role, Discord) => {
+  roleCreate: async (role) => {
     console.log("//////////  Rol creado  //////////");
+    try {
+      const aChannel = await getLogChannel(role.guild);
+      if (!aChannel) return;
 
-    const aChannel = await getLogChannel(role.guild);
-    if (!aChannel) return;
-    role.guild
-      .fetchAuditLogs({
-        type: Discord.AuditLogEvent.RoleCreate,
-      })
-      .then(async (audit) => {
-        const { executor } = audit.entries.first();
-
-        const embed = new Discord.EmbedBuilder()
-          .setTitle("Rol creado")
-          .setColor("Green")
-          .setImage(assets.images.roleCreateImage)
-          .setThumbnail(assets.images.roleCreateThumbnail)
-          .addFields({ name: "Rol", value: `<@&${role.id}>`, inline: false })
-          .addFields({
-            name: "Creado por",
-            value: `<@${executor.id}>`,
-            inline: false,
-          })
-          .setFooter({
-            text: `${executor.username} creó un rol`,
-            iconURL: executor.displayAvatarURL(),
-          })
-          .setTimestamp();
-
-        aChannel.send({ embeds: [embed] });
+      const auditLogs = await role.guild.fetchAuditLogs({
+        type: AuditLogEvent.RoleCreate,
+        limit: 1,
       });
+
+      const log = auditLogs.entries.first();
+      if (!log) return;
+
+      const { executor } = log;
+
+      const embed = new EmbedBuilder()
+        .setTitle("Rol creado")
+        .setColor("Green")
+        .setImage(assets.images.roleCreateImage)
+        .setThumbnail(assets.images.roleCreateThumbnail)
+        .addFields(
+          { name: "Rol", value: `<@&${role.id}>`, inline: true },
+          { name: "Creado por", value: `<@${executor.id}>`, inline: true }
+        )
+        .setFooter({
+          text: `${executor.username} creó un rol`,
+          iconURL: executor.displayAvatarURL(),
+        })
+        .setTimestamp();
+
+      await aChannel.send({ embeds: [embed] });
+    } catch (error) {
+      console.log('Error en el evento "roleCreate":', error);
+    }
   },
 
-  roleDelete: async (role, Discord) => {
+  roleDelete: async (role) => {
     console.log("//////////  Rol eliminado  //////////");
+    try {
+      const aChannel = await getLogChannel(role.guild);
+      if (!aChannel) return;
 
-    const aChannel = await getLogChannel(role.guild);
-    if (!aChannel) return;
-    role.guild
-      .fetchAuditLogs({
-        type: Discord.AuditLogEvent.RoleDelete,
-      })
-      .then(async (audit) => {
-        const { executor } = audit.entries.first();
-
-        const embed = new Discord.EmbedBuilder()
-          .setTitle("Rol eliminado")
-          .setColor("Red")
-          .setImage(assets.images.roleDeleteImage)
-          .setThumbnail(assets.images.roleDeleteThumbnail)
-          .addFields({ name: "Rol", value: `\`${role.name}\``, inline: false })
-          .addFields({
-            name: "Eliminado por",
-            value: `<@${executor.id}>`,
-            inline: false,
-          })
-          .setFooter({
-            text: `${executor.username} eliminó un rol`,
-            iconURL: executor.displayAvatarURL(),
-          })
-          .setTimestamp();
-
-        aChannel.send({ embeds: [embed] });
+      const auditLogs = await role.guild.fetchAuditLogs({
+        type: AuditLogEvent.RoleDelete,
+        limit: 1,
       });
+
+      const log = auditLogs.entries.first();
+      if (!log) return;
+
+      const { executor } = log;
+
+      const embed = new EmbedBuilder()
+        .setTitle("Rol eliminado")
+        .setColor("Red")
+        .setImage(assets.images.roleDeleteImage)
+        .setThumbnail(assets.images.roleDeleteThumbnail)
+        .addFields(
+          { name: "Nombre del Rol", value: `\`${role.name}\``, inline: true },
+          { name: "Eliminado por", value: `<@${executor.id}>`, inline: true }
+        )
+        .setFooter({
+          text: `${executor.username} eliminó un rol`,
+          iconURL: executor.displayAvatarURL(),
+        })
+        .setTimestamp();
+
+      await aChannel.send({ embeds: [embed] });
+    } catch (error) {
+      console.log('Error en el evento "roleDelete":', error);
+    }
   },
 };
