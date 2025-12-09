@@ -1,5 +1,6 @@
 const GuildConfig = require("../guildConfig");
 const assets = require("../../assets.json");
+const { EmbedBuilder, AuditLogEvent } = require("discord.js");
 
 async function getLogChannel(guild) {
   const config = await GuildConfig.findOne({ guildId: guild.id });
