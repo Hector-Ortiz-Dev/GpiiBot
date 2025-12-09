@@ -198,47 +198,85 @@ module.exports = {
 
     console.log("//////////  Mensaje eliminado  //////////");
 
-    message.guild
-      .fetchAuditLogs({
-        type: Discord.AuditLogEvent.MessageDelete,
-      })
-      .then(async (audit) => {
-        const { executor } = audit.entries.first();
+    try {
+      const fetchedLogs = await message.guild.fetchAuditLogs({
+        limit: 1,
+        type: AuditLogEvent.MessageDelete,
+      });
 
-        const mes = message.content;
-        if (!mes) return;
+      // Encuentra el registro de auditoría relevante
+      const deletionLog = fetchedLogs.entries.first();
 
-        const embed = new Discord.EmbedBuilder()
-          .setTitle("Mensaje eliminado")
-          .setColor("Red")
-          .setImage(assets.images.messageDeleteImage)
-          .setThumbnail(assets.images.messageDeleteThumbnail)
-          .addFields({
-            name: "Contenido del mensaje",
-            value: `${mes}`,
-            inline: false,
-          })
-          .addFields({
+      // Si no hay registro, o el registro es antiguo, asumimos que el autor borró su propio mensaje.
+      let executor = message.author;
+      if (deletionLog) {
+        const { target, createdTimestamp } = deletionLog;
+        // Comprueba si el registro es reciente y si el objetivo es el autor del mensaje
+        if (
+          target.id === message.author.id &&
+          Date.now() - createdTimestamp < 5000
+        ) {
+          executor = deletionLog.executor;
+        }
+      }
+
+      const textContent = message.content;
+      const attachments = message.attachments;
+
+      // Si no hay contenido de texto NI archivos adjuntos, no registrar.
+      if (!textContent && attachments.size === 0) return;
+
+      const embed = new EmbedBuilder()
+        .setTitle("Mensaje eliminado")
+        .setColor("Red")
+        .setThumbnail(assets.images.messageDeleteThumbnail)
+        .addFields(
+          {
+            name: "Autor del mensaje",
+            value: `<@${message.author.id}>`,
+            inline: true,
+          },
+          { name: "Eliminado por", value: `<@${executor.id}>`, inline: true },
+          {
             name: "Canal del mensaje",
             value: `${message.channel}`,
             inline: false,
-          })
-          .addFields({
-            name: "Eliminado por",
-            value: `<@${executor.id}>`,
-            inline: false,
-          })
-          .setFooter({
-            text: `${executor.username} eliminó un mensaje`,
-            iconURL: executor.displayAvatarURL(),
-          })
-          .setTimestamp();
+          }
+        )
+        .setFooter({
+          text: `Mensaje eliminado por ${executor.username}`,
+          iconURL: executor.displayAvatarURL(),
+        })
+        .setTimestamp();
 
-        aChannel.send({ embeds: [embed] });
-      });
+      if (textContent) {
+        embed.addFields({
+          name: "Contenido del mensaje",
+          value: `\`\`\`${textContent}\`\`\``,
+          inline: false,
+        });
+      }
+
+      if (attachments.size > 0) {
+        const firstAttachment = attachments.first();
+        // Si el primer adjunto es una imagen, la mostramos en el embed.
+        if (firstAttachment.contentType?.startsWith("image/")) {
+          embed.setImage(firstAttachment.proxyURL);
+        }
+
+        embed.addFields({
+          name: "Archivos adjuntos",
+          value: attachments.map((a) => `${a.name}`).join("\n"),
+        });
+      }
+
+      await aChannel.send({ embeds: [embed] });
+    } catch (error) {
+      console.log('Error en el evento "messageDelete":', error);
+    }
   },
 
-  messageUpdate: async (message, newMessage, Discord) => {
+  messageUpdate: async (message, newMessage) => {
     if (message.author.bot) return; // Si el mensaje fue enviado por un bot, no hace nada
 
     const aChannel = await getLogChannel(message.guild);
