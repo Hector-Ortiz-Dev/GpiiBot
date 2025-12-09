@@ -4,6 +4,7 @@ const {
   ActionRowBuilder,
   ButtonBuilder,
 } = require("discord.js");
+const GuildConfig = require("../guildConfig");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -107,12 +108,17 @@ module.exports = {
 
       // >> Logs
       // Log de mensajes eliminados
-      const logsChannel = await interaction.guild.channels.fetch(
-        "1227916697101406230" // ID del canal de gpiibot-logs
-      );
-      logsChannel.send({
-        embeds: [Embed],
-      });
+      const config = await GuildConfig.findOne({ guildId: interaction.guild.id });
+      if (config && config.logChannelId) {
+        const logsChannel = await interaction.guild.channels.fetch(
+          config.logChannelId
+        );
+        logsChannel.send({
+          embeds: [Embed],
+        });
+      } else {
+        interaction.followUp({ content: 'El canal de registros no está configurado. Use el comando `/set-logs` para configurarlo.', ephemeral: true });
+      }
     } catch (error) {
       console.error(error);
       interaction.reply({
