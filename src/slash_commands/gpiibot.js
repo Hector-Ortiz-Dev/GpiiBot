@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const assets = require("../../assets.json");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -9,9 +10,9 @@ module.exports = {
 
   async execute(interaction) {
     const profileEmbed = new EmbedBuilder()
-      .setColor("#7289DA")
+      .setColor(assets.colors.gpiibotColor)
       .setTitle("¡Atención, mortales!")
-      .setThumbnail("https://i.imgur.com/wpMc2Ox.jpeg")
+      .setThumbnail(assets.images.gpiibotThumbnail)
       .setDescription(
         'Parece que su pequeño servidor necesita la supervisión de alguien superior, y como no tenía nada que hacer en el cielo, he decidido descender. Me llamo GpiiBot, y espero que su mundo sea, entretenido.\n\nMe han dicho que debo "presentar mis habilidades", así que escuchen bien:'
       )

@@ -1,10 +1,10 @@
 const {EmbedBuilder} = require('discord.js');
-const color = require('../../colors.json');
+const assets = require('../../assets.json');
 
 module.exports = async (message, client) => {
     try {
         const embed = new EmbedBuilder()
-            .setColor(color.main)
+            .setColor(assets.colors.main)
             .setTitle('Titulo del Embed')
             .setURL('http://twitter.com/MiinishBat')
             .setAuthor({

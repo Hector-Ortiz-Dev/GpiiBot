@@ -1,14 +1,14 @@
 const {EmbedBuilder} = require('discord.js');
-const color = require('../../colors.json');
+const assets = require('../../assets.json');
 
-console.log(color);
+console.log(assets);
 
 module.exports = async (message, client) => {
     try {
         const embed = new EmbedBuilder()
             .setTitle('Embed title')
             .setDescription('Descripcion')
-            .setColor(color.main)
+            .setColor(assets.colors.main)
             .setImage(client.user.displayAvatarURL())
             .setThumbnail(client.user.displayAvatarURL())
             .setTimestamp(Date.now())

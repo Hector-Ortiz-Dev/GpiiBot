@@ -1,5 +1,5 @@
 const { EmbedBuilder } = require("discord.js");
-const color = require("../../colors.json");
+const assets = require("../../assets.json");
 
 module.exports = async (message, client) => {
   try {
@@ -108,7 +108,7 @@ module.exports = async (message, client) => {
     const embed = new EmbedBuilder()
       .setTitle("Gpii a comer")
       .setDescription(`<@${user.id}>` + " se fue a comer")
-      .setColor(color.main)
+      .setColor(assets.colors.main)
       .setImage(image)
       .setTimestamp()
       .setFooter({
