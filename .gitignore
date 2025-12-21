@@ -125,3 +125,13 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+discloud.config
+
+.github/copilot-instructions.md
+
+.idx/
+
+.vscode/
+
+.github/
