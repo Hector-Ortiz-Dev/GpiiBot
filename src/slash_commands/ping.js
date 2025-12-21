@@ -1,14 +1,14 @@
-const {SlashCommandBuilder, ActionRowBuilder, ButtonBuilder} = require('discord.js');
+const {SlashCommandBuilder} = require('discord.js');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('ping')
         .setDescription('Recibes un pong!.'),
-    execute ( interaction ) {
-        interaction.reply({
-            content: `Ping?`,
-        }).then( m => {
-            m.edit(`Pong! La latencia es de ${m.createdTimestamp - interaction.createdTimestamp}ms.`);
-        });
+    async execute ( interaction ) {
+        const sent = await interaction.reply({ content: 'Pinging...', fetchReply: true });
+        const latency = sent.createdTimestamp - interaction.createdTimestamp;
+        const apiLatency = Math.round(interaction.client.ws.ping);
+
+        await interaction.editReply(`Pong! Latencia: ${latency}ms. Latencia API: ${apiLatency}ms.`);
     }
 }

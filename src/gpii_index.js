@@ -1,12 +1,14 @@
 // Requerimientos
+require('dotenv').config();
+
 const mongoose = require("mongoose");
 const Discord = require("discord.js");
 const fs = require("node:fs");
 const config = require("../config.json");
 const { time, timeStamp } = require("node:console");
 
-const mongodbURL = config.mongodburl;
-const token = process.env.DISCORD_TOKEN || config.token;
+const mongodbURL = process.env.MONGODB_URL;
+const token = process.env.DISCORD_TOKEN;
 const bot_version = config.bot_version;
 
 const modLogs = require("./events/modLogs.js");
