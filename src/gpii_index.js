@@ -19,7 +19,13 @@ const GuildConfig = require("./guildConfig.js");
 // some might call it `cootchie`. Either way, when you see `client.something`, or `bot.something`,
 // this is what we're refering to. Your client.
 const client = new Discord.Client({
-  intents: 3276799,
+  intents: [
+    Discord.GatewayIntentBits.Guilds,
+    Discord.GatewayIntentBits.GuildMembers,
+    Discord.GatewayIntentBits.GuildModeration,
+    Discord.GatewayIntentBits.GuildMessages,
+    Discord.GatewayIntentBits.MessageContent,
+  ],
 });
 client.commands = new Discord.Collection();
 client.commandArray = [];
@@ -56,14 +62,24 @@ client.on("ready", async (client) => {
   // Evento cuando el bot se enciende
   console.log(`::: ${bot_version} está en línea :::`);
 
-  if (!mongodbURL) return;
-
-  await mongoose.connect(mongodbURL);
-
-  if (mongoose.connect) console.log("GpiiBot conectado a la base de datos.");
-
   // Mensaje de actividad
   client.user.setActivity(`[GpiiBot ${bot_version}]`);
+
+  if (!mongodbURL) {
+    console.warn(
+      "MONGODB_URL no está definida. El bot continuará sin conexión a la base de datos."
+    );
+    return;
+  }
+
+  try {
+    await mongoose.connect(mongodbURL);
+    if (mongoose.connection.readyState === 1) {
+      console.log("GpiiBot conectado a la base de datos.");
+    }
+  } catch (error) {
+    console.error("Error al conectar GpiiBot a la base de datos:", error);
+  }
 });
 
 client.on("guildCreate", (guild) => {
